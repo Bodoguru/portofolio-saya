@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dukun SatSet - Data Dukungan Sahabat Setia Trio</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dukun SatSet">
+    <meta name="theme-color" content="#14281d">
+    <meta name="description" content="Aplikasi Pendataan Pemilih Calon Kepala Desa Jatilaba, Kec. Margasari, Kab. Tegal - Trio Susilo">
+    <link id="pwa-manifest" rel="manifest" href="">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Cinzel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        satset: {
+                            dark: '#14281d',
+                            forest: '#1f3a2c',
+                            gold: '#d4af37',
+                            amber: '#f3d06b',
+                            cream: '#f9f6ee',
+                            sand: '#ede6d6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- SheetJS (Excel Export) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- jsPDF & AutoTable (PDF Export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f4f1ea;
+            color: #1c241f;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ede6d6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8c7a4b;
+            border-radius: 9999px;
+        }
+
+        /* Print Styles for Regional Reporting */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #333 !important;
+                padding: 6px 8px !important;
+                color: #000 !important;
+            }
+            th {
+                background-color: #e5e7eb !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: LOGIN & ROLE SELECTION                                      -->
+    <!-- ===================================================================== -->
+    <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-b from-satset-dark via-satset-forest to-[#0f1f16] text-satset-cream">
+        <div class="w-full max-w-md bg-[#193024]/95 border border-satset-gold/40 rounded-3xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
+            
+            <!-- Emblem Logo SVG (Dukun SatSet Theme) -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full p-1 bg-gradient-to-tr from-satset-gold via-satset-amber to-satset-gold shadow-xl mb-3">
+                    <div id="logo-slot-login" class="w-full h-full rounded-full overflow-hidden bg-satset-dark flex items-center justify-center">
+                        <!-- SVG Emblem injected via JS for consistency -->
+                    </div>
+                </div>
+                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-satset-gold/20 text-satset-amber border border-satset-gold/40 mb-1">
+                    Pilkades Jatilaba • Kec. Margasari
+                </span>
+                <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-satset-amber tracking-wide">DUKUN SATSET</h1>
+                <p class="text-xs sm:text-sm text-satset-cream/85 font-medium">Data Dukungan Sahabat Setia Trio</p>
+                <p class="text-xs text-satset-gold font-semibold mt-0.5">Calon Kepala Desa: TRIO SUSILO</p>
+            </div>
+
+            <!-- Role Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-satset-dark/80 rounded-2xl border border-satset-gold/20 mb-5">
+                <button type="button" id="tab-role-pendata" onclick="switchLoginRole('pendata')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-satset-gold text-satset-dark shadow">
+                    <i class="fa-solid fa-user-check mr-1.5"></i>Tim Pendata (54 RT)
+                </button>
+                <button type="button" id="tab-role-admin" onclick="switchLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-satset-cream/70 hover:text-white">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Admin Utama (4)
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                
+                <!-- Pendata Fields -->
+                <div id="pendata-login-fields" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-satset-amber mb-1">Pilih RW</label>
+                            <select id="login-rw" onchange="populateLoginRT()" class="w-full px-3.5 py-3 rounded-xl bg-satset-dark border border-satset-gold/40 text-white text-sm font-semibold focus:outline-none focus:border-satset-amber">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-satset-amber mb-1">Pilih RT</label>
+                            <select id="login-rt" class="w-full px-3.5 py-3 rounded-xl bg-satset-dark border border-satset-gold/40 text-white text-sm font-semibold focus:outline-none focus:border-satset-amber">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Fields -->
+                <div id="admin-login-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-satset-amber mb-1">Pilih Akun Admin Utama</label>
+                        <select id="login-admin-id" class="w-full px-3.5 py-3 rounded-xl bg-satset-dark border border-satset-gold/40 text-white text-sm font-semibold focus:outline-none focus:border-satset-amber">
+                            <option value="admin1">Admin Utama 1 (Koordinator Pusat)</option>
+                            <option value="admin2">Admin Utama 2 (Sekretariat Data)</option>
+                            <option value="admin3">Admin Utama 3 (Korlap Wilayah Utara)</option>
+                            <option value="admin4">Admin Utama 4 (Korlap Wilayah Selatan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label class="block text-xs font-semibold text-satset-amber mb-1">Kata Sandi / Password Wilayah</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="Masukkan password akses..." class="w-full pl-4 pr-11 py-3 rounded-xl bg-satset-dark border border-satset-gold/40 text-white placeholder-white/40 text-sm focus:outline-none focus:border-satset-amber">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-satset-gold/80 hover:text-satset-amber p-1">
+                            <i id="password-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-satset-gold to-satset-amber text-satset-dark font-extrabold text-sm tracking-wide shadow-lg hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>MASUK KE SISTEM DATA</span>
+                </button>
+            </form>
+
+            <!-- Helper Links -->
+            <div class="mt-5 pt-4 border-t border-satset-gold/20 flex items-center justify-between text-xs">
+                <button type="button" onclick="openGuideModal('accounts')" class="text-satset-amber hover:underline flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-key"></i> Daftar Password & Panduan
+                </button>
+                <span id="cloud-status-badge-login" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Siap
+                </span>
+            </div>
+        </div>
+        <p class="text-[11px] text-satset-cream/60 mt-4 text-center">
+            Desa Jatilaba, Kec. Margasari, Kab. Tegal • Tim Pemenangan Trio Susilo
+        </p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: MAIN APPLICATION DASHBOARD                                  -->
+    <!-- ===================================================================== -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col pb-20 md:pb-6">
+        
+        <!-- Top App Bar -->
+        <header class="bg-satset-dark text-satset-cream sticky top-0 z-30 shadow-lg border-b border-satset-gold/30 no-print">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="logo-slot-header" class="w-11 h-11 rounded-full border border-satset-gold overflow-hidden shrink-0 bg-satset-forest"></div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-serif font-extrabold text-base sm:text-lg text-satset-amber truncate">DUKUN SATSET</h1>
+                            <span id="sync-indicator" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900/90 text-emerald-300 border border-emerald-500/40 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Realtime
+                            </span>
+                        </div>
+                        <p id="user-role-subtitle" class="text-xs text-satset-cream/80 truncate">Memuat sesi...</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openGuideModal('deploy')" title="Panduan & Pengaturan" class="p-2.5 rounded-xl bg-satset-forest hover:bg-satset-gold/20 text-satset-amber border border-satset-gold/30 transition">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                    <button onclick="handleLogout()" title="Keluar" class="px-3 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-700/50 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Print-Only Official Header -->
+        <div class="hidden print-only mb-6 border-b-2 border-black pb-3 text-center">
+            <h2 class="text-lg font-bold uppercase">DATA DUKUNGAN SAHABAT SETIA TRIO (DUKUN SATSET)</h2>
+            <p class="text-sm font-semibold">PENDATAAN PEMILIH CALON KEPALA DESA JATILABA — TRIO SUSILO</p>
+            <p class="text-xs">Kecamatan Margasari, Kabupaten Tegal, Jawa Tengah</p>
+            <p id="print-filter-subtitle" class="text-xs font-bold mt-2 uppercase">Wilayah: Semua RW / RT</p>
+        </div>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 space-y-5 print-container">
+
+            <!-- Summary KPI Cards -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+                <div class="bg-gradient-to-br from-satset-dark to-satset-forest text-white p-4 rounded-2xl shadow border border-satset-gold/40">
+                    <div class="flex items-center justify-between text-satset-amber text-xs font-semibold mb-1">
+                        <span id="kpi-total-label">Total Dukungan</span>
+                        <i class="fa-solid fa-users text-base"></i>
+                    </div>
+                    <div id="kpi-total-count" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+                    <p id="kpi-total-sub" class="text-[11px] text-satset-cream/75 mt-1">Pemilih terverifikasi</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-satset-sand">
+                    <div class="flex items-center justify-between text-satset-forest text-xs font-bold mb-1">
+                        <span>Cakupan Wilayah</span>
+                        <i class="fa-solid fa-map-location-dot text-satset-gold text-base"></i>
+                    </div>
+                    <div id="kpi-region-count" class="text-2xl sm:text-3xl font-extrabold text-satset-dark">0 / 54</div>
+                    <p id="kpi-region-sub" class="text-[11px] text-gray-500 mt-1">RT aktif terdata</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-satset-sand">
+                    <div class="flex items-center justify-between text-satset-forest text-xs font-bold mb-1">
+                        <span>Input Hari Ini</span>
+                        <i class="fa-solid fa-calendar-check text-emerald-600 text-base"></i>
+                    </div>
+                    <div id="kpi-today-count" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+                    <p class="text-[11px] text-gray-500 mt-1">Penambahan terbaru</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-satset-sand flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-satset-forest text-xs font-bold mb-1">
+                        <span>Lapor Cepat WA</span>
+                        <i class="fa-brands fa-whatsapp text-green-600 text-base"></i>
+                    </div>
+                    <button onclick="sendWhatsAppReport()" class="w-full py-2 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold shadow flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Kirim Rekap WA</span>
+                    </button>
+                    <p class="text-[10px] text-gray-500 mt-1 text-center">Ke Admin: 0852-2522-4928</p>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs (Desktop & Mobile Friendly) -->
+            <div class="flex overflow-x-auto gap-2 pb-1 no-print">
+                <button onclick="switchMainTab('pendataan')" id="nav-tab-pendataan" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-satset-dark text-satset-amber shadow flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-user-plus"></i> Input & Data Pemilih
+                </button>
+                <button onclick="switchMainTab('rekap')" id="nav-tab-rekap" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-700 border border-satset-sand hover:bg-satset-cream flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-chart-pie"></i> Rekap 16 RW & 54 RT
+                </button>
+                <button onclick="switchMainTab('integrasi')" id="nav-tab-integrasi" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-700 border border-satset-sand hover:bg-satset-cream flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Google Sheets & Ekspor
+                </button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 1: INPUT FORM & VOTER LIST                                  -->
+            <!-- =============================================================== -->
+            <div id="section-pendataan" class="space-y-5">
+                
+                <!-- Input Voter Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-satset-sand p-4 sm:p-6 no-print">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-satset-dark flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-satset-gold/20 text-satset-dark flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </span>
+                                <span id="form-voter-title">Tambah Data Pemilih Pendukung</span>
+                            </h2>
+                            <p class="text-xs text-gray-500 mt-0.5">Pastikan nama sesuai KTP/KK warga Desa Jatilaba.</p>
+                        </div>
+                        <span id="active-territory-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-satset-dark text-satset-amber">
+                            RW -- / RT --
+                        </span>
+                    </div>
+
+                    <form id="voter-form" onsubmit="handleSaveVoter(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+                        <input type="hidden" id="edit-voter-id" value="">
+
+                        <!-- Nama Asli -->
+                        <div class="sm:col-span-5">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Asli Pemilih <span class="text-red-500">*</span></label>
+                            <input type="text" id="voter-name" required placeholder="Contoh: Slamet Riyadi" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-satset-dark focus:ring-2 focus:ring-satset-gold/30 text-sm font-medium">
+                        </div>
+
+                        <!-- RW Domisili -->
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">RW Domisili <span class="text-red-500">*</span></label>
+                            <select id="voter-rw" onchange="populateFormRT()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-sm font-bold text-satset-dark focus:border-satset-dark">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+
+                        <!-- RT Domisili -->
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">RT Domisili <span class="text-red-500">*</span></label>
+                            <select id="voter-rt" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-sm font-bold text-satset-dark focus:border-satset-dark">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="sm:col-span-3 flex gap-2">
+                            <button type="submit" id="btn-save-voter" class="flex-1 py-2.5 px-4 rounded-xl bg-satset-dark hover:bg-satset-forest text-satset-amber font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Data</span>
+                            </button>
+                            <button type="button" id="btn-cancel-edit" onclick="cancelEditVoter()" class="hidden py-2.5 px-3 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold text-sm">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Filter, Search & Export Toolbar -->
+                <div class="bg-white rounded-2xl shadow-sm border border-satset-sand p-4 space-y-3 no-print">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <!-- Search & Regional Filter -->
+                        <div class="flex flex-col sm:flex-row gap-2 flex-1">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                                <input type="text" id="search-voter" oninput="renderVoterTable()" placeholder="Cari nama warga pendukung..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-satset-dark">
+                            </div>
+
+                            <!-- Admin Regional Filters -->
+                            <div id="admin-filter-controls" class="flex gap-2">
+                                <select id="filter-rw" onchange="onFilterRWChange()" class="px-3 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-bold text-satset-dark bg-satset-cream/50">
+                                    <option value="ALL">Semua RW (16)</option>
+                                </select>
+                                <select id="filter-rt" onchange="renderVoterTable()" class="px-3 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-bold text-satset-dark bg-satset-cream/50">
+                                    <option value="ALL">Semua RT</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons: Excel, PDF, Print, WhatsApp -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportToExcel()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-file-excel"></i> <span>.XLS</span>
+                            </button>
+                            <button onclick="exportToPDF()" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-file-pdf"></i> <span>.PDF</span>
+                            </button>
+                            <button onclick="printRegionalReport()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-print"></i> <span>Cetak</span>
+                            </button>
+                            <button onclick="sendWhatsAppReport()" class="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-brands fa-whatsapp"></i> <span>Lapor WA</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voter Data Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-satset-sand overflow-hidden print-container">
+                    <div class="px-4 py-3 bg-satset-cream/70 border-b border-satset-sand flex items-center justify-between no-print">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-satset-dark uppercase tracking-wide">
+                            Daftar Pemilih Terdata (<span id="filtered-count-label">0</span> Orang)
+                        </h3>
+                        <span id="table-scope-label" class="text-xs font-semibold text-satset-forest">Menampilkan data wilayah</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-satset-dark text-satset-amber text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 w-12 text-center">No</th>
+                                    <th class="py-3 px-4">Nama Asli Pemilih</th>
+                                    <th class="py-3 px-4 w-24 text-center">RW</th>
+                                    <th class="py-3 px-4 w-24 text-center">RT</th>
+                                    <th class="py-3 px-4 hidden sm:table-cell">Pendata / Waktu</th>
+                                    <th class="py-3 px-4 w-28 text-center no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="voter-table-body" class="divide-y divide-gray-200 text-sm">
+                                <!-- Rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="hidden py-12 px-4 text-center">
+                        <div class="w-14 h-14 rounded-full bg-satset-cream text-satset-gold flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <p class="font-bold text-gray-700 text-sm">Belum ada data pemilih pada filter wilayah ini</p>
+                        <p class="text-xs text-gray-500 mt-1">Silakan masukkan nama pemilih baru melalui formulir di atas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 2: REKAPITULASI PER RW & RT (16 RW / 54 RT)                 -->
+            <!-- =============================================================== -->
+            <div id="section-rekap" class="hidden space-y-5 no-print">
+                <div class="bg-white rounded-2xl shadow-sm border border-satset-sand p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-satset-dark">Rekapitulasi Dukungan Kewilayahan Desa Jatilaba</h2>
+                            <p class="text-xs text-gray-500">Pemantauan realtime perolehan dukungan di 16 RW dan 54 RT.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="exportRecapExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel"></i> Ekspor Rekap RW/RT
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RW Cards Grid -->
+                    <div id="rw-recap-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 3: GOOGLE SHEETS & CLOUD SYNC                               -->
+            <!-- =============================================================== -->
+            <div id="section-integrasi" class="hidden space-y-5 no-print">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    
+                    <!-- Google Sheets Sync Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-satset-sand p-5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-table"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-satset-dark text-base">Sinkronisasi ke Google Sheets</h3>
+                                <p class="text-xs text-gray-500">Kirim otomatis atau manual ke spreadsheet tim pusat</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">URL Web App Google Apps Script</label>
+                            <input type="url" id="gsheet-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:border-satset-dark">
+                            <p class="text-[11px] text-gray-500 mt-1">Setiap data baru akan otomatis diteruskan ke Google Sheets jika URL ini diisi.</p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="saveGSheetConfig()" class="px-4 py-2.5 rounded-xl bg-satset-dark text-satset-amber text-xs font-bold hover:bg-satset-forest">
+                                <i class="fa-solid fa-check mr-1"></i> Simpan URL Sheets
+                            </button>
+                            <button onclick="syncAllToGoogleSheets()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kirim Semua Data Sekarang
+                            </button>
+                            <button onclick="openGuideModal('gsheet')" class="px-4 py-2.5 rounded-xl bg-satset-cream text-satset-dark border border-satset-gold/40 text-xs font-bold">
+                                <i class="fa-solid fa-code mr-1"></i> Lihat Script Sheets
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp & Deployment Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-satset-sand p-5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-green-100 text-green-700 flex items-center justify-center text-xl">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-satset-dark text-base">Pelaporan Realtime WhatsApp</h3>
+                                <p class="text-xs text-gray-500">Nomor Admin Tujuan: <strong>+62 852-2522-4928</strong></p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Kirim laporan rekapitulasi dukungan wilayah Anda beserta daftar nama pemilih terbaru langsung ke WhatsApp Admin Pusat hanya dengan satu klik.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="sendWhatsAppReport()" class="px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-2 shadow">
+                                <i class="fa-brands fa-whatsapp text-base"></i> Kirim Laporan ke 6285225224928
+                            </button>
+                            <button onclick="openGuideModal('deploy')" class="px-4 py-2.5 rounded-xl bg-satset-gold/20 text-satset-dark border border-satset-gold text-xs font-bold">
+                                <i class="fa-solid fa-rocket mr-1"></i> Cara Onlinekan (Netlify / GitHub)
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PANDUAN, DAFTAR PASSWORD, GOOGLE SCRIPT & DEPLOYMENT           -->
+    <!-- ===================================================================== -->
+    <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="bg-satset-dark text-satset-cream px-5 py-4 flex items-center justify-between border-b border-satset-gold/30">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-satset-amber"></i>
+                    <h3 class="font-bold text-sm sm:text-base text-satset-amber">Pusat Informasi & Panduan Dukun SatSet</h3>
+                </div>
+                <button onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="flex border-b border-gray-200 bg-satset-cream/60 px-4 pt-2 gap-2 overflow-x-auto">
+                <button onclick="switchGuideTab('accounts')" id="gtab-accounts" class="px-3 py-2 text-xs font-bold border-b-2 border-satset-dark text-satset-dark shrink-0">
+                    1. Akun & Password (58 Akun)
+                </button>
+                <button onclick="switchGuideTab('gsheet')" id="gtab-gsheet" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-gray-500 shrink-0">
+                    2. Kode Google Sheets
+                </button>
+                <button onclick="switchGuideTab('deploy')" id="gtab-deploy" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-gray-500 shrink-0">
+                    3. Upload Netlify / GitHub
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-gray-700">
+                
+                <!-- Sub-tab 1: Accounts -->
+                <div id="gcontent-accounts" class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                        <h4 class="font-extrabold text-satset-dark mb-1">A. Password 4 Admin Utama (Akses Global Semua RW/RT)</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-mono mt-2">
+                            <li class="bg-white px-2.5 py-1.5 rounded border">Admin Utama 1: <strong>triojaya1</strong></li>
+                            <li class="bg-white px-2.5 py-1.5 rounded border">Admin Utama 2: <strong>triojaya2</strong></li>
+                            <li class="bg-white px-2.5 py-1.5 rounded border">Admin Utama 3: <strong>triojaya3</strong></li>
+                            <li class="bg-white px-2.5 py-1.5 rounded border">Admin Utama 4: <strong>triojaya4</strong></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-extrabold text-satset-dark">B. Daftar 54 Password Tim Pendata (1 RT = 1 Akun Terkunci)</h4>
+                            <button onclick="downloadCredentialsExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">
+                                <i class="fa-solid fa-download mr-1"></i> Unduh Daftar Akun (.XLS)
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">
+                            Format password unik tiap RT: <code class="bg-gray-100 px-1.5 py-0.5 rounded font-bold">satset[RW][RT]</code> (Contoh: RW 01 RT 01 = <strong>satset0101</strong>, RW 16 RT 03 = <strong>satset1603</strong>).
+                        </p>
+                        <div class="max-h-56 overflow-y-auto border rounded-xl">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-gray-100 sticky top-0">
+                                    <tr>
+                                        <th class="p-2 border-b">No</th>
+                                        <th class="p-2 border-b">Wilayah Tugas</th>
+                                        <th class="p-2 border-b">Password Akses</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="credentials-table-body" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 2: Google Sheets Script -->
+                <div id="gcontent-gsheet" class="hidden space-y-3">
+                    <p class="text-xs leading-relaxed">
+                        Untuk menghubungkan aplikasi ini ke <strong>Google Sheets</strong> secara otomatis:
+                    </p>
+                    <ol class="list-decimal pl-5 space-y-1 text-xs">
+                        <li>Buka <strong>Google Sheets</strong> baru, klik menu <strong>Ekstensi &gt; Apps Script</strong>.</li>
+                        <li>Hapus kode lama, tempel kode di bawah ini, lalu klik <strong>Terapkan (Deploy) &gt; Deployment Baru &gt; Aplikasi Web</strong>.</li>
+                        <li>Setel akses ke <strong>Siapa saja (Anyone)</strong>, salin URL Web App yang muncul, lalu tempel di tab <em>Google Sheets &amp; Ekspor</em> pada aplikasi ini.</li>
+                    </ol>
+                    <div class="relative">
+                        <pre id="apps-script-code" class="bg-gray-900 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto font-mono">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID Data", "Nama Asli Pemilih", "RW", "RT", "Pendata", "Waktu Input"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  if (Array.isArray(data.records)) {
+    data.records.forEach(function(r) {
+      sheet.appendRow([r.id, r.nama, "RW " + r.rw, "RT " + r.rt, r.petugas, r.createdAt]);
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({status: "success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                        <button onclick="copyAppsScript()" class="mt-2 px-3 py-1.5 rounded-lg bg-satset-dark text-satset-amber text-xs font-bold">
+                            <i class="fa-solid fa-copy mr-1"></i> Salin Kode Apps Script
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 3: Deployment Guide -->
+                <div id="gcontent-deploy" class="hidden space-y-3">
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <h4 class="font-extrabold text-emerald-900">Cara Mendapatkan Link Aplikasi Online Gratis:</h4>
+                        <p class="text-xs text-emerald-800">
+                            Simpan file ini dengan nama <strong>index.html</strong> di komputer atau HP Anda, lalu pilih salah satu cara berikut:
+                        </p>
+                        <div class="space-y-2 text-xs">
+                            <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                                <strong>Opsi 1: Netlify Drop (Paling Cepat - 10 Detik)</strong>
+                                <p class="text-gray-600 mt-0.5">Buka <strong>app.netlify.com/drop</strong> di browser, lalu seret/unggah folder yang berisi file <code>index.html</code>. Link HTTPS langsung aktif dan siap dibagikan ke 54 tim pendata!</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                                <strong>Opsi 2: GitHub Pages</strong>
+                                <p class="text-gray-600 mt-0.5">Buat repositori baru di GitHub, unggah file <code>index.html</code>, masuk ke <em>Settings &gt; Pages</em>, pilih branch <code>main</code> lalu klik Save.</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                                <strong>Install sebagai Aplikasi HP (PWA)</strong>
+                                <p class="text-gray-600 mt-0.5">Setelah link dibuka di Chrome Android / Safari iPhone, tekan menu titik tiga lalu pilih <strong>"Tambahkan ke Layar Utama / Install App"</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CONFIRMATION MODAL (No window.confirm used)                           -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-center gap-3 text-red-600">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-gray-900 text-sm">Hapus Data Pemilih?</h4>
+                    <p id="confirm-modal-text" class="text-xs text-gray-600 mt-0.5">Data yang dihapus akan hilang dari daftar.</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold">Batal</button>
+                <button id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FIREBASE CLOUD & APPLICATION LOGIC                                    -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---------------------------------------------------------------------
+        // 1. EXACT TERRITORY STRUCTURE: DESA JATILABA (16 RW, 54 RT)
+        // ---------------------------------------------------------------------
+        const JATILABA_STRUCTURE = [
+            { rw: "01", rts: ["01", "02", "03", "04"] },
+            { rw: "02", rts: ["01", "02", "03", "04"] },
+            { rw: "03", rts: ["01", "02", "03", "04"] },
+            { rw: "04", rts: ["01", "02", "03", "04"] },
+            { rw: "05", rts: ["01", "02", "03"] },
+            { rw: "06", rts: ["01", "02", "03", "04"] },
+            { rw: "07", rts: ["01", "02", "03"] },
+            { rw: "08", rts: ["01", "02", "03"] },
+            { rw: "09", rts: ["01", "02", "03"] },
+            { rw: "10", rts: ["01", "02", "03"] },
+            { rw: "11", rts: ["01", "02", "03"] },
+            { rw: "12", rts: ["01", "02"] },
+            { rw: "13", rts: ["01", "02", "03", "04"] },
+            { rw: "14", rts: ["01", "02", "03", "04"] },
+            { rw: "15", rts: ["01", "02", "03"] },
+            { rw: "16", rts: ["01", "02", "03"] }
+        ];
+
+        // 4 Admin Accounts with distinct passwords
+        const ADMIN_ACCOUNTS = {
+            admin1: { name: "Admin Utama 1 (Pusat)", pass: "triojaya1" },
+            admin2: { name: "Admin Utama 2 (Sekretariat)", pass: "triojaya2" },
+            admin3: { name: "Admin Utama 3 (Korlap Utara)", pass: "triojaya3" },
+            admin4: { name: "Admin Utama 4 (Korlap Selatan)", pass: "triojaya4" }
+        };
+
+        // Generate 54 Pendata Accounts (1 RT = 1 Account with unique password)
+        const PENDATA_ACCOUNTS = [];
+        JATILABA_STRUCTURE.forEach(item => {
+            item.rts.forEach(rt => {
+                PENDATA_ACCOUNTS.push({
+                    rw: item.rw,
+                    rt: rt,
+                    label: `Pendata RW ${item.rw} / RT ${rt}`,
+                    pass: `satset${item.rw}${rt}`
+                });
+            });
+        });
+
+        // ---------------------------------------------------------------------
+        // 2. APPLICATION STATE & CLOUD INITIALIZATION
+        // ---------------------------------------------------------------------
+        let votersData = [];
+        let currentUser = null; // { role: 'admin'|'pendata', name, rw, rt }
+        let selectedLoginRole = 'pendata';
+        let db = null;
+        let auth = null;
+        let isCloudConnected = false;
+        let gsheetWebhookUrl = "";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dukun-satset-jatilaba';
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    const user = auth.currentUser;
+                    if (user) {
+                        isCloudConnected = true;
+                        updateCloudStatusUI(true);
+                        listenToRealtimeVoters();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Mode fallback aktif:", err.message);
+            }
+
+            // Fallback in-memory + sample starter if offline/standalone preview
+            isCloudConnected = false;
+            updateCloudStatusUI(false);
+            if (votersData.length === 0) {
+                votersData = [
+                    { id: "sample-1", nama: "H. Ahmad Fauzi", rw: "01", rt: "01", petugas: "Pendata RW 01 / RT 01", createdAt: new Date().toISOString() },
+                    { id: "sample-2", nama: "Siti Aminah", rw: "01", rt: "02", petugas: "Pendata RW 01 / RT 02", createdAt: new Date().toISOString() },
+                    { id: "sample-3", nama: "Bambang Sutrisno", rw: "05", rt: "01", petugas: "Pendata RW 05 / RT 01", createdAt: new Date().toISOString() }
+                ];
+            }
+            refreshAllViews();
+        }
+
+        function listenToRealtimeVoters() {
+            if (!db || !auth?.currentUser) return;
+            const votersCol = collection(db, 'artifacts', appId, 'public', 'data', 'voters_jatilaba');
+            onSnapshot(votersCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort newest first in memory
+                list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+                votersData = list;
+                refreshAllViews();
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showToast("Koneksi awan terganggu, memeriksa ulang...", "error");
+            });
+        }
+
+        function updateCloudStatusUI(connected) {
+            const loginBadge = document.getElementById('cloud-status-badge-login');
+            const headerBadge = document.getElementById('sync-indicator');
+            if (connected) {
+                loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Realtime Aktif`;
+                headerBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Cloud Realtime`;
+            } else {
+                loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Sesi Lokal`;
+                headerBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sesi Aktif`;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. CUSTOM SVG EMBLEM (MATCHING USER'S DUKUN SATSET LOGO) & PWA SETUP
+        // ---------------------------------------------------------------------
+        function getDukunSatsetLogoSVG() {
+            return `
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <defs>
+                    <radialGradient id="bgGlow" cx="50%" cy="45%" r="50%">
+                        <stop offset="0%" stop-color="#3a523c"/>
+                        <stop offset="70%" stop-color="#1b2b1e"/>
+                        <stop offset="100%" stop-color="#0e1710"/>
+                    </radialGradient>
+                    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f5d77f"/>
+                        <stop offset="50%" stop-color="#c99e32"/>
+                        <stop offset="100%" stop-color="#f5d77f"/>
+                    </linearGradient>
+                    <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+                </defs>
+                <!-- Outer Gold & Dark Ring -->
+                <circle cx="100" cy="100" r="98" fill="#141a14" stroke="url(#goldRing)" stroke-width="4"/>
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#c99e32" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="100" cy="100" r="64" fill="url(#bgGlow)" stroke="url(#goldRing)" stroke-width="2.5"/>
+
+                <!-- Curved Header Text: DUKUN SATSET -->
+                <text fill="#f7eed3" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="18.5" letter-spacing="2.2">
+                    <textPath href="#topArc" startOffset="50%" text-anchor="middle">DUKUN SATSET</textPath>
+                </text>
+
+                <!-- Decorative Botanical Leaves on Bottom Border -->
+                <g stroke="#8da36b" stroke-width="1.5" fill="#5e7843" opacity="0.9">
+                    <path d="M 32,125 Q 45,155 82,174" fill="none"/>
+                    <ellipse cx="42" cy="140" rx="6" ry="2.5" transform="rotate(35 42 140)"/>
+                    <ellipse cx="55" cy="155" rx="6" ry="2.5" transform="rotate(30 55 155)"/>
+                    <ellipse cx="70" cy="166" rx="6" ry="2.5" transform="rotate(20 70 166)"/>
+                    <path d="M 168,125 Q 155,155 118,174" fill="none"/>
+                    <ellipse cx="158" cy="140" rx="6" ry="2.5" transform="rotate(-35 158 140)"/>
+                    <ellipse cx="145" cy="155" rx="6" ry="2.5" transform="rotate(-30 145 155)"/>
+                    <ellipse cx="130" cy="166" rx="6" ry="2.5" transform="rotate(-20 130 166)"/>
+                </g>
+                <!-- Lotus Ornament Bottom Center -->
+                <path d="M100 167 C96 174, 96 180, 100 184 C104 180, 104 174, 100 167 Z" fill="#d4af37"/>
+                <path d="M93 171 C88 176, 90 181, 96 183 C95 178, 95 174, 93 171 Z" fill="#a88828"/>
+                <path d="M107 171 C112 176, 110 181, 104 183 C105 178, 105 174, 107 171 Z" fill="#a88828"/>
+
+                <!-- Rising Incense Smoke -->
+                <path d="M104 106 C115 92, 92 78, 112 62 C126 50, 106 38, 122 36 C138 35, 146 55, 128 74 C115 88, 125 98, 110 108 Z" fill="#f2e6cf" opacity="0.75"/>
+                <path d="M108 106 C118 95, 104 82, 118 68 C128 58, 118 48, 128 45 C135 44, 136 60, 122 74 Z" fill="#ffffff" opacity="0.5"/>
+
+                <!-- Javanese Elder Figure (Sesepuh with Blangkon & Incense Bowl) -->
+                <!-- Traditional Beskap Torso -->
+                <path d="M62 152 C64 124, 76 112, 94 112 C110 112, 118 126, 120 152 Z" fill="#3b4236" stroke="#181c16" stroke-width="1.5"/>
+                <!-- Tasbeh Beads -->
+                <path d="M84 114 Q86 135 94 146" fill="none" stroke="#b58338" stroke-width="2.5" stroke-dasharray="2 1.5"/>
+                <!-- Head & Face -->
+                <ellipse cx="92" cy="92" rx="13" ry="15" fill="#d99b66" stroke="#4a2c14" stroke-width="1.2"/>
+                <!-- Javanese Blangkon Headpiece -->
+                <path d="M78 88 C78 73, 106 73, 106 88 C100 84, 84 84, 78 88 Z" fill="#594328" stroke="#24190d" stroke-width="1.2"/>
+                <path d="M79 84 Q92 78 105 84" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <!-- Elder Eyes & Mustache -->
+                <path d="M88 91 Q91 93 94 91 M97 91 Q100 93 102 91" stroke="#3b2210" stroke-width="1.3" fill="none"/>
+                <path d="M92 99 Q97 97 102 100" stroke="#e8e4dc" stroke-width="1.8" fill="none"/>
+                <!-- Hands & Incense Bowl (Pedupaan) -->
+                <path d="M98 112 L120 112 L116 123 L102 123 Z" fill="#8c5327" stroke="#2e1808" stroke-width="1.2"/>
+                <ellipse cx="109" cy="112" rx="11" ry="3" fill="#e07a38"/>
+                <ellipse cx="98" cy="121" rx="8" ry="4.5" fill="#d99b66"/>
+                <!-- Candle on Right -->
+                <rect x="139" y="118" width="5" height="16" rx="1" fill="#f7eed3"/>
+                <path d="M141.5 110 C139 114, 140 117, 141.5 117 C143 117, 144 114, 141.5 110 Z" fill="#ffae34"/>
+            </svg>`;
+        }
+
+        function initLogosAndPWA() {
+            const svgMarkup = getDukunSatsetLogoSVG();
+            document.getElementById('logo-slot-login').innerHTML = svgMarkup;
+            document.getElementById('logo-slot-header').innerHTML = svgMarkup;
+
+            // Dynamic PWA Manifest Blob
+            const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+            const manifest = {
+                name: "Dukun SatSet - Data Dukungan Sahabat Setia Trio",
+                short_name: "Dukun SatSet",
+                description: "Pendataan Pemilih Calon Kepala Desa Jatilaba - Trio Susilo",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#14281d",
+                theme_color: "#14281d",
+                icons: [
+                    { src: svgDataUrl, sizes: "192x192", type: "image/svg+xml" },
+                    { src: svgDataUrl, sizes: "512x512", type: "image/svg+xml" }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. LOGIN & ROLE ACCESS CONTROL (54 PENDATA + 4 ADMIN)
+        // ---------------------------------------------------------------------
+        window.switchLoginRole = function(role) {
+            selectedLoginRole = role;
+            const btnPendata = document.getElementById('tab-role-pendata');
+            const btnAdmin = document.getElementById('tab-role-admin');
+            const pendataFields = document.getElementById('pendata-login-fields');
+            const adminFields = document.getElementById('admin-login-fields');
+
+            if (role === 'pendata') {
+                btnPendata.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-satset-gold text-satset-dark shadow";
+                btnAdmin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-satset-cream/70 hover:text-white";
+                pendataFields.classList.remove('hidden');
+                adminFields.classList.add('hidden');
+            } else {
+                btnAdmin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-satset-gold text-satset-dark shadow";
+                btnPendata.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-satset-cream/70 hover:text-white";
+                adminFields.classList.remove('hidden');
+                pendataFields.classList.add('hidden');
+            }
+            document.getElementById('login-password').value = "";
+        };
+
+        window.togglePasswordVisibility = function() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('password-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        };
+
+        function populateRWSelectors() {
+            const loginRW = document.getElementById('login-rw');
+            const voterRW = document.getElementById('voter-rw');
+            const filterRW = document.getElementById('filter-rw');
+
+            loginRW.innerHTML = "";
+            voterRW.innerHTML = "";
+            filterRW.innerHTML = `<option value="ALL">Semua RW (16)</option>`;
+
+            JATILABA_STRUCTURE.forEach(item => {
+                loginRW.innerHTML += `<option value="${item.rw}">RW ${item.rw}</option>`;
+                voterRW.innerHTML += `<option value="${item.rw}">RW ${item.rw}</option>`;
+                filterRW.innerHTML += `<option value="${item.rw}">RW ${item.rw}</option>`;
+            });
+
+            window.populateLoginRT();
+            window.populateFormRT();
+        }
+
+        window.populateLoginRT = function() {
+            const rwVal = document.getElementById('login-rw').value;
+            const rtSelect = document.getElementById('login-rt');
+            const found = JATILABA_STRUCTURE.find(r => r.rw === rwVal);
+            rtSelect.innerHTML = "";
+            if (found) {
+                found.rts.forEach(rt => {
+                    rtSelect.innerHTML += `<option value="${rt}">RT ${rt}</option>`;
+                });
+            }
+        };
+
+        window.populateFormRT = function() {
+            const rwVal = document.getElementById('voter-rw').value;
+            const rtSelect = document.getElementById('voter-rt');
+            const found = JATILABA_STRUCTURE.find(r => r.rw === rwVal);
+            rtSelect.innerHTML = "";
+            if (found) {
+                found.rts.forEach(rt => {
+                    rtSelect.innerHTML += `<option value="${rt}">RT ${rt}</option>`;
+                });
+            }
+        };
+
+        window.handleLogin = function(e) {
+            e.preventDefault();
+            const passInput = document.getElementById('login-password').value.trim();
+
+            if (selectedLoginRole === 'admin') {
+                const adminId = document.getElementById('login-admin-id').value;
+                const adminAccount = ADMIN_ACCOUNTS[adminId];
+                if (adminAccount && passInput === adminAccount.pass) {
+                    currentUser = {
+                        role: 'admin',
+                        name: adminAccount.name,
+                        rw: 'ALL',
+                        rt: 'ALL'
+                    };
+                    enterApp();
+                    showToast(`Selamat datang, ${adminAccount.name}`, "success");
+                } else {
+                    showToast("Password Admin Utama salah! Cek daftar password di Panduan.", "error");
+                }
+            } else {
+                const rw = document.getElementById('login-rw').value;
+                const rt = document.getElementById('login-rt').value;
+                const account = PENDATA_ACCOUNTS.find(p => p.rw === rw && p.rt === rt);
+                if (account && passInput === account.pass) {
+                    currentUser = {
+                        role: 'pendata',
+                        name: account.label,
+                        rw: rw,
+                        rt: rt
+                    };
+                    enterApp();
+                    showToast(`Login berhasil: ${account.label}`, "success");
+                } else {
+                    showToast(`Password untuk RW ${rw} / RT ${rt} salah!`, "error");
+                }
+            }
+        };
+
+        function enterApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            const subtitle = document.getElementById('user-role-subtitle');
+            const voterRW = document.getElementById('voter-rw');
+            const voterRT = document.getElementById('voter-rt');
+            const activePill = document.getElementById('active-territory-pill');
+            const adminFilters = document.getElementById('admin-filter-controls');
+            const navRekap = document.getElementById('nav-tab-rekap');
+
+            if (currentUser.role === 'admin') {
+                subtitle.textContent = `${currentUser.name} • Akses Global (16 RW / 54 RT)`;
+                voterRW.disabled = false;
+                voterRT.disabled = false;
+                voterRW.classList.remove('opacity-75', 'cursor-not-allowed');
+                voterRT.classList.remove('opacity-75', 'cursor-not-allowed');
+                activePill.textContent = "MODE ADMIN GLOBAL";
+                adminFilters.classList.remove('hidden');
+                navRekap.classList.remove('hidden');
+            } else {
+                subtitle.textContent = `${currentUser.name} • Desa Jatilaba`;
+                voterRW.value = currentUser.rw;
+                window.populateFormRT();
+                voterRT.value = currentUser.rt;
+                voterRW.disabled = true;
+                voterRT.disabled = true;
+                voterRW.classList.add('opacity-75', 'cursor-not-allowed');
+                voterRT.classList.add('opacity-75', 'cursor-not-allowed');
+                activePill.textContent = `WILAYAH: RW ${currentUser.rw} / RT ${currentUser.rt}`;
+                adminFilters.classList.add('hidden');
+                // Pendata only focuses on their locked RT
+                navRekap.classList.add('hidden');
+            }
+
+            switchMainTab('pendataan');
+            refreshAllViews();
+        }
+
+        window.handleLogout = function() {
+            currentUser = null;
+            document.getElementById('login-password').value = "";
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast("Anda telah keluar dari sistem.", "info");
+        };
+
+        // ---------------------------------------------------------------------
+        // 5. CRUD OPERATIONS FOR VOTERS (REALTIME CLOUD + FALLBACK)
+        // ---------------------------------------------------------------------
+        window.handleSaveVoter = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const editId = document.getElementById('edit-voter-id').value;
+            const rawName = document.getElementById('voter-name').value.trim();
+            if (!rawName) return;
+
+            // Enforce role territory lock
+            const rw = currentUser.role === 'pendata' ? currentUser.rw : document.getElementById('voter-rw').value;
+            const rt = currentUser.role === 'pendata' ? currentUser.rt : document.getElementById('voter-rt').value;
+
+            // Check duplicate name in same RT/RW (when adding new)
+            if (!editId) {
+                const isDuplicate = votersData.some(v =>
+                    v.nama.toLowerCase() === rawName.toLowerCase() && v.rw === rw && v.rt === rt
+                );
+                if (isDuplicate) {
+                    showToast(`Nama "${rawName}" sudah terdaftar di RW ${rw} / RT ${rt}!`, "error");
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('btn-save-voter');
+            btn.disabled = true;
+
+            try {
+                if (editId) {
+                    // Update existing voter
+                    const updatedFields = {
+                        nama: rawName,
+                        rw: rw,
+                        rt: rt,
+                        updatedBy: currentUser.name,
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    if (isCloudConnected && db) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'voters_jatilaba', editId);
+                        await updateDoc(docRef, updatedFields);
+                    } else {
+                        const idx = votersData.findIndex(v => v.id === editId);
+                        if (idx !== -1) votersData[idx] = { ...votersData[idx], ...updatedFields };
+                        refreshAllViews();
+                    }
+                    showToast("Data pemilih berhasil diperbarui!", "success");
+                    window.cancelEditVoter();
+                } else {
+                    // Create new voter
+                    const newId = `v_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                    const newRecord = {
+                        id: newId,
+                        nama: rawName,
+                        rw: rw,
+                        rt: rt,
+                        petugas: currentUser.name,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    if (isCloudConnected && db) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'voters_jatilaba', newId);
+                        await setDoc(docRef, newRecord);
+                    } else {
+                        votersData.unshift(newRecord);
+                        refreshAllViews();
+                    }
+
+                    // Auto push to Google Sheets if configured
+                    if (gsheetWebhookUrl) {
+                        pushRecordsToGSheet([newRecord], true);
+                    }
+
+                    showToast(`Tersimpan: ${rawName} (RW ${rw} / RT ${rt})`, "success");
+                    document.getElementById('voter-name').value = "";
+                    document.getElementById('voter-name').focus();
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menyimpan data: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.startEditVoter = function(id) {
+            const item = votersData.find(v => v.id === id);
+            if (!item) return;
+
+            // Security check
+            if (currentUser.role === 'pendata' && (item.rw !== currentUser.rw || item.rt !== currentUser.rt)) {
+                showToast("Anda tidak memiliki akses mengedit wilayah lain.", "error");
+                return;
+            }
+
+            document.getElementById('edit-voter-id').value = item.id;
+            document.getElementById('voter-name').value = item.nama;
+            document.getElementById('voter-rw').value = item.rw;
+            window.populateFormRT();
+            document.getElementById('voter-rt').value = item.rt;
+
+            document.getElementById('form-voter-title').textContent = "Edit Data Pemilih";
+            document.getElementById('btn-save-voter').innerHTML = `<i class="fa-solid fa-check"></i> <span>Update Data</span>`;
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('voter-name').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.cancelEditVoter = function() {
+            document.getElementById('edit-voter-id').value = "";
+            document.getElementById('voter-name').value = "";
+            if (currentUser && currentUser.role === 'pendata') {
+                document.getElementById('voter-rw').value = currentUser.rw;
+                window.populateFormRT();
+                document.getElementById('voter-rt').value = currentUser.rt;
+            }
+            document.getElementById('form-voter-title').textContent = "Tambah Data Pemilih Pendukung";
+            document.getElementById('btn-save-voter').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> <span>Simpan Data</span>`;
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        };
+
+        let pendingDeleteId = null;
+        window.askDeleteVoter = function(id) {
+            const item = votersData.find(v => v.id === id);
+            if (!item) return;
+            if (currentUser.role === 'pendata' && (item.rw !== currentUser.rw || item.rt !== currentUser.rt)) {
+                showToast("Akses ditolak.", "error");
+                return;
+            }
+            pendingDeleteId = id;
+            document.getElementById('confirm-modal-text').textContent = `Hapus "${item.nama}" (RW ${item.rw} / RT ${item.rt}) dari daftar pendukung?`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            pendingDeleteId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        document.getElementById('confirm-modal-yes').addEventListener('click', async () => {
+            if (!pendingDeleteId) return;
+            const targetId = pendingDeleteId;
+            window.closeConfirmModal();
+
+            try {
+                if (isCloudConnected && db) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'voters_jatilaba', targetId));
+                } else {
+                    votersData = votersData.filter(v => v.id !== targetId);
+                    refreshAllViews();
+                }
+                showToast("Data pemilih berhasil dihapus.", "info");
+            } catch (err) {
+                showToast("Gagal menghapus data: " + err.message, "error");
+            }
+        });
+
+        // ---------------------------------------------------------------------
+        // 6. FILTERING, DASHBOARD KPI & RENDERING
+        // ---------------------------------------------------------------------
+        function getAccessibleVoters() {
+            if (!currentUser) return [];
+            if (currentUser.role === 'admin') {
+                return votersData;
+            }
+            return votersData.filter(v => v.rw === currentUser.rw && v.rt === currentUser.rt);
+        }
+
+        function getFilteredVoters() {
+            const base = getAccessibleVoters();
+            const searchQuery = (document.getElementById('search-voter')?.value || "").toLowerCase().trim();
+
+            let rwFilter = "ALL";
+            let rtFilter = "ALL";
+
+            if (currentUser?.role === 'admin') {
+                rwFilter = document.getElementById('filter-rw')?.value || "ALL";
+                rtFilter = document.getElementById('filter-rt')?.value || "ALL";
+            }
+
+            return base.filter(v => {
+                const matchSearch = !searchQuery || v.nama.toLowerCase().includes(searchQuery);
+                const matchRW = rwFilter === "ALL" || v.rw === rwFilter;
+                const matchRT = rtFilter === "ALL" || v.rt === rtFilter;
+                return matchSearch && matchRW && matchRT;
+            });
+        }
+
+        window.onFilterRWChange = function() {
+            const rwVal = document.getElementById('filter-rw').value;
+            const rtSelect = document.getElementById('filter-rt');
+            rtSelect.innerHTML = `<option value="ALL">Semua RT</option>`;
+
+            if (rwVal !== "ALL") {
+                const found = JATILABA_STRUCTURE.find(r => r.rw === rwVal);
+                if (found) {
+                    found.rts.forEach(rt => {
+                        rtSelect.innerHTML += `<option value="${rt}">RT ${rt}</option>`;
+                    });
+                }
+            }
+            window.renderVoterTable();
+        };
+
+        function refreshAllViews() {
+            if (!currentUser) return;
+            updateDashboardKPIs();
+            window.renderVoterTable();
+            if (currentUser.role === 'admin') {
+                renderRegionalRecap();
+            }
+        }
+
+        function updateDashboardKPIs() {
+            const accessible = getAccessibleVoters();
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const todayCount = accessible.filter(v => (v.createdAt || "").startsWith(todayStr)).length;
+
+            document.getElementById('kpi-total-count').textContent = accessible.length.toLocaleString('id-ID');
+            document.getElementById('kpi-today-count').textContent = `+${todayCount}`;
+
+            if (currentUser.role === 'admin') {
+                document.getElementById('kpi-total-label').textContent = "Total Suara Desa";
+                document.getElementById('kpi-total-sub').textContent = "Seluruh RW 01 - RW 16";
+
+                const activeRTSet = new Set(accessible.map(v => `${v.rw}-${v.rt}`));
+                document.getElementById('kpi-region-count').textContent = `${activeRTSet.size} / 54`;
+                document.getElementById('kpi-region-sub').textContent = "RT sudah menyetor data";
+            } else {
+                document.getElementById('kpi-total-label').textContent = `Total RT ${currentUser.rt}`;
+                document.getElementById('kpi-total-sub').textContent = `Wilayah RW ${currentUser.rw} / RT ${currentUser.rt}`;
+                document.getElementById('kpi-region-count').textContent = `RW ${currentUser.rw}`;
+                document.getElementById('kpi-region-sub').textContent = `Khusus RT ${currentUser.rt} Desa Jatilaba`;
+            }
+        }
+
+        window.renderVoterTable = function() {
+            const filtered = getFilteredVoters();
+            const tbody = document.getElementById('voter-table-body');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('filtered-count-label').textContent = filtered.length;
+
+            // Update scope labels for UI and Print Header
+            let scopeText = "Semua Wilayah Desa Jatilaba";
+            if (currentUser.role === 'pendata') {
+                scopeText = `RW ${currentUser.rw} / RT ${currentUser.rt} Desa Jatilaba`;
+            } else {
+                const fRW = document.getElementById('filter-rw').value;
+                const fRT = document.getElementById('filter-rt').value;
+                if (fRW !== "ALL" && fRT !== "ALL") scopeText = `RW ${fRW} / RT ${fRT} Desa Jatilaba`;
+                else if (fRW !== "ALL") scopeText = `Seluruh RT di RW ${fRW} Desa Jatilaba`;
+            }
+            document.getElementById('table-scope-label').textContent = scopeText;
+            document.getElementById('print-filter-subtitle').textContent = `WILAYAH: ${scopeText} • TOTAL: ${filtered.length} PEMILIH`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map((v, idx) => {
+                const dateFormatted = v.createdAt
+                    ? new Date(v.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '-';
+
+                return `
+                <tr class="hover:bg-satset-cream/50 transition">
+                    <td class="py-3 px-4 text-center font-bold text-gray-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-bold text-satset-dark">${escapeHTML(v.nama)}</td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-satset-dark/10 text-satset-dark">RW ${v.rw}</span>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-satset-gold/25 text-satset-dark">RT ${v.rt}</span>
+                    </td>
+                    <td class="py-3 px-4 hidden sm:table-cell text-xs text-gray-500">
+                        <div>${escapeHTML(v.petugas || '-')}</div>
+                        <div class="text-[11px] text-gray-400">${dateFormatted}</div>
+                    </td>
+                    <td class="py-3 px-4 text-center no-print">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="startEditVoter('${v.id}')" title="Edit" class="p-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs transition">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="askDeleteVoter('${v.id}')" title="Hapus" class="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        function renderRegionalRecap() {
+            const grid = document.getElementById('rw-recap-grid');
+            grid.innerHTML = JATILABA_STRUCTURE.map(item => {
+                const rwVoters = votersData.filter(v => v.rw === item.rw);
+                const rtRows = item.rts.map(rt => {
+                    const count = rwVoters.filter(v => v.rt === rt).length;
+                    return `
+                    <div class="flex items-center justify-between text-xs py-1 border-b border-dashed border-gray-200 last:border-0">
+                        <span class="font-semibold text-gray-600">RT ${rt}</span>
+                        <span class="px-2 py-0.5 rounded-md font-extrabold ${count > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-400'}">
+                            ${count} suara
+                        </span>
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="rounded-2xl border border-satset-sand bg-satset-cream/30 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-satset-gold/30">
+                            <span class="font-extrabold text-satset-dark text-sm">RW ${item.rw}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-satset-dark text-satset-amber text-xs font-extrabold">
+                                Total: ${rwVoters.length}
+                            </span>
+                        </div>
+                        <div class="space-y-0.5">${rtRows}</div>
+                    </div>
+                    <button onclick="filterByRWFromRecap('${item.rw}')" class="mt-3 w-full py-1.5 rounded-xl bg-white hover:bg-satset-dark hover:text-satset-amber text-satset-dark border border-satset-sand text-xs font-bold transition">
+                        Lihat Daftar RW ${item.rw}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        window.filterByRWFromRecap = function(rw) {
+            switchMainTab('pendataan');
+            document.getElementById('filter-rw').value = rw;
+            window.onFilterRWChange();
+        };
+
+        window.switchMainTab = function(tabName) {
+            const sections = ['pendataan', 'rekap', 'integrasi'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const btn = document.getElementById(`nav-tab-${sec}`);
+                if (sec === tabName) {
+                    el.classList.remove('hidden');
+                    btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-satset-dark text-satset-amber shadow flex items-center gap-2 shrink-0";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-700 border border-satset-sand hover:bg-satset-cream flex items-center gap-2 shrink-0";
+                }
+            });
+        };
+
+        // ---------------------------------------------------------------------
+        // 7. EXPORT TO EXCEL (.XLS), PDF (.PDF), PRINT & WHATSAPP REPORT
+        // ---------------------------------------------------------------------
+        window.exportToExcel = function() {
+            const list = getFilteredVoters();
+            if (list.length === 0) {
+                showToast("Tidak ada data untuk diekspor ke Excel.", "error");
+                return;
+            }
+
+            const rows = list.map((v, i) => ({
+                "No": i + 1,
+                "Nama Asli Pemilih": v.nama,
+                "RW Domisili": `RW ${v.rw}`,
+                "RT Domisili": `RT ${v.rt}`,
+                "Desa": "Jatilaba",
+                "Kecamatan": "Margasari",
+                "Kabupaten": "Tegal",
+                "Petugas Pendata": v.petugas || "-",
+                "Waktu Input": v.createdAt ? new Date(v.createdAt).toLocaleString('id-ID') : "-"
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Dukungan_Trio_Susilo");
+
+            const fileSuffix = currentUser.role === 'pendata'
+                ? `RW${currentUser.rw}_RT${currentUser.rt}`
+                : `Global_Jatilaba`;
+            XLSX.writeFile(wb, `DukunSatSet_TrioSusilo_${fileSuffix}.xls`);
+            showToast("File Excel (.xls) berhasil diunduh!", "success");
+        };
+
+        window.exportRecapExcel = function() {
+            const rows = [];
+            JATILABA_STRUCTURE.forEach(item => {
+                item.rts.forEach(rt => {
+                    const count = votersData.filter(v => v.rw === item.rw && v.rt === rt).length;
+                    rows.push({
+                        "RW": `RW ${item.rw}`,
+                        "RT": `RT ${rt}`,
+                        "Jumlah Dukungan": count,
+                        "Desa": "Jatilaba"
+                    });
+                });
+            });
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap_54_RT");
+            XLSX.writeFile(wb, `Rekap_54RT_DukunSatSet_Jatilaba.xls`);
+            showToast("Rekap Excel 54 RT berhasil diunduh!", "success");
+        };
+
+        window.exportToPDF = function() {
+            const list = getFilteredVoters();
+            if (list.length === 0) {
+                showToast("Tidak ada data untuk diekspor ke PDF.", "error");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            // Official Header
+            doc.setFillColor(20, 40, 29);
+            doc.rect(0, 0, 210, 32, 'F');
+            doc.setTextColor(243, 208, 107);
+            doc.setFontSize(15);
+            doc.setFont("helvetica", "bold");
+            doc.text("DUKUN SATSET - DATA DUKUNGAN SAHABAT SETIA TRIO", 105, 13, { align: "center" });
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Pendataan Pemilih Calon Kepala Desa Jatilaba (TRIO SUSILO) - Kec. Margasari, Kab. Tegal", 105, 20, { align: "center" });
+
+            const scopeLabel = document.getElementById('table-scope-label').textContent;
+            doc.setFontSize(9);
+            doc.setTextColor(212, 175, 55);
+            doc.text(`Cakupan: ${scopeLabel} | Total Terdata: ${list.length} Pemilih`, 105, 27, { align: "center" });
+
+            const tableBody = list.map((v, idx) => [
+                idx + 1,
+                v.nama,
+                `RW ${v.rw}`,
+                `RT ${v.rt}`,
+                v.petugas || "-"
+            ]);
+
+            doc.autoTable({
+                startY: 38,
+                head: [['No', 'Nama Asli Pemilih', 'RW', 'RT', 'Tim Pendata']],
+                body: tableBody,
+                theme: 'grid',
+                headStyles: { fillColor: [31, 58, 44], textColor: [243, 208, 107], fontStyle: 'bold' },
+                styles: { fontSize: 9, cellPadding: 2.5 },
+                columnStyles: {
+                    0: { halign: 'center', width: 12 },
+                    2: { halign: 'center', width: 20 },
+                    3: { halign: 'center', width: 20 }
+                }
+            });
+
+            const fileSuffix = currentUser.role === 'pendata'
+                ? `RW${currentUser.rw}_RT${currentUser.rt}`
+                : `Global_Jatilaba`;
+            doc.save(`DukunSatSet_TrioSusilo_${fileSuffix}.pdf`);
+            showToast("Dokumen PDF berhasil diunduh!", "success");
+        };
+
+        window.printRegionalReport = function() {
+            window.print();
+        };
+
+        window.sendWhatsAppReport = function() {
+            const list = getFilteredVoters();
+            const adminPhone = "6285225224928";
+            const scopeLabel = document.getElementById('table-scope-label').textContent;
+            const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+            let message = `*LAPORAN REALTIME DUKUN SATSET*\n`;
+            message += `_Data Dukungan Sahabat Setia Trio (Trio Susilo)_\n`;
+            message += `Desa Jatilaba, Kec. Margasari, Kab. Tegal\n`;
+            message += `----------------------------------\n`;
+            message += `Pelapor : *${currentUser.name}*\n`;
+            message += `Wilayah : *${scopeLabel}*\n`;
+            message += `Total Dukungan : *${list.length} Pemilih*\n`;
+            message += `Waktu Laporan : ${nowStr}\n`;
+            message += `----------------------------------\n`;
+
+            if (currentUser.role === 'admin') {
+                message += `*Rekap Per RW:*\n`;
+                JATILABA_STRUCTURE.forEach(item => {
+                    const c = votersData.filter(v => v.rw === item.rw).length;
+                    if (c > 0) message += `• RW ${item.rw}: ${c} orang\n`;
+                });
+            } else {
+                const latest = list.slice(0, 15);
+                if (latest.length > 0) {
+                    message += `*Daftar Pemilih Terbaru:*\n`;
+                    latest.forEach((v, idx) => {
+                        message += `${idx + 1}. ${v.nama} (RW ${v.rw}/RT ${v.rt})\n`;
+                    });
+                    if (list.length > 15) {
+                        message += `_...dan ${list.length - 15} pemilih lainnya._\n`;
+                    }
+                }
+            }
+
+            const waUrl = `https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+        };
+
+        // ---------------------------------------------------------------------
+        // 8. GOOGLE SHEETS INTEGRATION & GUIDE MODAL
+        // ---------------------------------------------------------------------
+        window.saveGSheetConfig = function() {
+            const url = document.getElementById('gsheet-webhook-url').value.trim();
+            gsheetWebhookUrl = url;
+            showToast(url ? "URL Google Sheets disimpan untuk sesi ini!" : "URL Google Sheets dikosongkan.", "success");
+        };
+
+        window.syncAllToGoogleSheets = function() {
+            if (!gsheetWebhookUrl) {
+                showToast("Masukkan URL Web App Google Apps Script terlebih dahulu.", "error");
+                return;
+            }
+            const list = getAccessibleVoters();
+            if (list.length === 0) {
+                showToast("Belum ada data untuk dikirim ke Google Sheets.", "error");
+                return;
+            }
+            pushRecordsToGSheet(list, false);
+        };
+
+        async function pushRecordsToGSheet(records, silent) {
+            try {
+                await fetch(gsheetWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ records })
+                });
+                if (!silent) {
+                    showToast(`${records.length} data berhasil dikirim ke Google Sheets!`, "success");
+                }
+            } catch (err) {
+                if (!silent) showToast("Gagal mengirim ke Google Sheets.", "error");
+            }
+        }
+
+        window.openGuideModal = function(tab = 'accounts') {
+            document.getElementById('guide-modal').classList.remove('hidden');
+            window.switchGuideTab(tab);
+        };
+
+        window.closeGuideModal = function() {
+            document.getElementById('guide-modal').classList.add('hidden');
+        };
+
+        window.switchGuideTab = function(tab) {
+            ['accounts', 'gsheet', 'deploy'].forEach(t => {
+                const content = document.getElementById(`gcontent-${t}`);
+                const btn = document.getElementById(`gtab-${t}`);
+                if (t === tab) {
+                    content.classList.remove('hidden');
+                    btn.className = "px-3 py-2 text-xs font-bold border-b-2 border-satset-dark text-satset-dark shrink-0";
+                } else {
+                    content.classList.add('hidden');
+                    btn.className = "px-3 py-2 text-xs font-bold border-b-2 border-transparent text-gray-500 shrink-0";
+                }
+            });
+        };
+
+        function populateCredentialsModalTable() {
+            const tbody = document.getElementById('credentials-table-body');
+            tbody.innerHTML = PENDATA_ACCOUNTS.map((acc, i) => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-2 text-gray-500">${i + 1}</td>
+                    <td class="p-2 font-semibold text-gray-800">RW ${acc.rw} / RT ${acc.rt}</td>
+                    <td class="p-2 font-mono font-bold text-satset-dark">${acc.pass}</td>
+                </tr>
+            `).join('');
+        }
+
+        window.downloadCredentialsExcel = function() {
+            const rows = [
+                { Kategori: "Admin Utama 1", Wilayah: "Semua RW/RT", Password: ADMIN_ACCOUNTS.admin1.pass },
+                { Kategori: "Admin Utama 2", Wilayah: "Semua RW/RT", Password: ADMIN_ACCOUNTS.admin2.pass },
+                { Kategori: "Admin Utama 3", Wilayah: "Semua RW/RT", Password: ADMIN_ACCOUNTS.admin3.pass },
+                { Kategori: "Admin Utama 4", Wilayah: "Semua RW/RT", Password: ADMIN_ACCOUNTS.admin4.pass },
+                ...PENDATA_ACCOUNTS.map(p => ({
+                    Kategori: "Tim Pendata RT",
+                    Wilayah: `RW ${p.rw} / RT ${p.rt}`,
+                    Password: p.pass
+                }))
+            ];
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Daftar_Password_58_Akun");
+            XLSX.writeFile(wb, "Daftar_Akun_Password_DukunSatSet.xls");
+            showToast("Daftar 58 akun & password berhasil diunduh!", "success");
+        };
+
+        window.copyAppsScript = function() {
+            const text = document.getElementById('apps-script-code').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("Kode Google Apps Script berhasil disalin!", "success");
+        };
+
+        // ---------------------------------------------------------------------
+        // 9. UTILITIES (TOAST & XSS ESCAPE)
+        // ---------------------------------------------------------------------
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: "bg-emerald-900 border-emerald-400 text-white",
+                error: "bg-red-900 border-red-400 text-white",
+                info: "bg-satset-dark border-satset-gold text-satset-cream"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-circle-exclamation text-red-400",
+                info: "fa-circle-info text-satset-amber"
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initLogosAndPWA();
+            populateRWSelectors();
+            populateCredentialsModalTable();
+            initCloudStorage();
+        });
+    </script>
+</body>
+</html>
